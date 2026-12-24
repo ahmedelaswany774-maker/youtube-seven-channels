@@ -11,6 +11,13 @@ SPEC.loader.exec_module(MODULE)
 class ContentFactoryTests(unittest.TestCase):
     def test_arabic_normalization(self):
         self.assertEqual(MODULE.normalize("إختبارٌ مُهمّ!"), MODULE.normalize("اختبار مهم"))
+        # Taa marbuta vs Haa
+        self.assertEqual(MODULE.normalize("قصة"), MODULE.normalize("قصه"))
+        # Hamza carriers
+        self.assertEqual(MODULE.normalize("مسؤول"), MODULE.normalize("مسوول"))
+        self.assertEqual(MODULE.normalize("شاطئ"), MODULE.normalize("شاطي"))
+        # Tatweel
+        self.assertEqual(MODULE.normalize("الـمـال"), MODULE.normalize("المال"))
 
     def test_subtitle_word_count(self):
         self.assertEqual(MODULE.subtitle_word_count("لغز لم يحل بعد"), 4)

@@ -26,8 +26,11 @@ def load_json(path):
 def normalize(value):
     value = unicodedata.normalize("NFKC", value or "")
     value = "".join(ch for ch in value if unicodedata.category(ch) != "Mn")
+    value = re.sub(r"\u0640", "", value)
     value = re.sub(r"[إأآٱ]", "ا", value)
-    value = re.sub(r"[ى]", "ي", value)
+    value = re.sub(r"ؤ", "و", value)
+    value = re.sub(r"[ئى]", "ي", value)
+    value = re.sub(r"ة", "ه", value)
     value = re.sub(r"[^\w\s]", " ", value, flags=re.UNICODE)
     return " ".join(value.casefold().split())
 
