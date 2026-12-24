@@ -22,6 +22,26 @@ class ContentFactoryTests(unittest.TestCase):
     def test_subtitle_word_count(self):
         self.assertEqual(MODULE.subtitle_word_count("لغز لم يحل بعد"), 4)
 
+    def test_missing_hook_and_title_reported_as_validation_errors(self):
+        channel = {"id": "science", "name_ar": "علوم", "voice": {"provider": "edge", "voice_id": "test"}}
+        pipeline = {
+            "video": {"min_seconds": 45, "max_seconds": 58, "scene_change_seconds_min": 2.2,
+                      "scene_change_seconds_max": 2.8, "subtitle_words_min": 1, "subtitle_words_max": 3},
+            "audio": {},
+            "quality_gates": {"require_source_review": False}
+        }
+        source = {
+            "duration_seconds": 45,
+            "editorial_status": "approved",
+            "rights_status": "approved",
+            "original_script": True,
+            "scenes": [{"duration_seconds": 2.5, "narration": "نص", "subtitle": "كلمات", "visual_prompt": "لقطة"}]
+        }
+        errors = MODULE.validate_package(source, channel, pipeline, {"ideas": []})
+        self.assertIn("title is required.", errors)
+        self.assertIn("hook is required.", errors)
+
+
     def test_scene_duration_bounds_are_enforced(self):
         channel = {"id": "science"}
         pipeline = {
@@ -30,7 +50,7 @@ class ContentFactoryTests(unittest.TestCase):
             "quality_gates": {"require_source_review": True}
         }
         source = {"duration_seconds": 50, "editorial_status": "approved", "rights_status": "approved",
-                  "original_script": True, "title": "عنوان", "sources": [{"title": "مرجع", "url": "https://x.test",
+                  "original_script": True, "title": "عنوان", "hook": "هو", "sources": [{"title": "مرجع", "url": "https://x.test",
                   "review_status": "verified"}], "scenes": [{"duration_seconds": 2.0, "narration": "نص",
                   "subtitle": "عنوان قصير", "visual_prompt": "لقطة"}]}
         errors = MODULE.validate_package(source, channel, pipeline, {"ideas": []})

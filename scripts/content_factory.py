@@ -41,6 +41,11 @@ def subtitle_word_count(text):
 
 def validate_package(source, channel, pipeline, registry):
     errors = []
+    if not source.get("title", "").strip():
+        errors.append("title is required.")
+    if not source.get("hook", "").strip():
+        errors.append("hook is required.")
+
     video = pipeline["video"]
     duration = source.get("duration_seconds")
     if not isinstance(duration, (int, float)) or not video["min_seconds"] <= duration <= video["max_seconds"]:
